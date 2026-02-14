@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pro Typing Test</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: white;
+      --accent: #38bdf8;
+    }
+
+    body.light {
+      --bg: #f1f5f9;
+      --card: white;
+      --text: #0f172a;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      transition: 0.3s;
+    }
+
+    .container {
+      width: 650px;
+      text-align: center;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 25px;
+      border-radius: 15px;
+    }
+
+    .text {
+      margin-bottom: 20px;
+      line-height: 1.6;
+      min-height: 60px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 100px;
+      border-radius: 10px;
+      padding: 10px;
+      border: none;
+      outline: none;
+      font-size: 16px;
+    }
+
+    .stats {
+      margin-top: 15px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .progress-bar {
+      height: 8px;
+      background: #334155;
+      border-radius: 10px;
+      margin-top: 15px;
+      overflow: hidden;
+    }
+
+    .progress {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 1s linear;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 8px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      background: var(--accent);
+      color: black;
+    }
+
+    .toggle {
+      float: right;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .correct { color: #22c55e; }
+    .wrong { color: #ef4444; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <span class="toggle" onclick="toggleTheme()">🌙 Toggle Mode</span>
+    <h2>Typing Speed Test PRO</h2>
+
+    <div class="text" id="textDisplay"></div>
+
+    <textarea id="inputArea" placeholder="Start typing..."></textarea>
+
+    <div class="stats">
+      <div>Time: <span id="time">60</span>s</div>
+      <div>WPM: <span id="wpm">0</span></div>
+      <div>Accuracy: <span id="accuracy">0</span>%</div>
+      <div>🏆 High: <span id="highScore">0</span></div>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <button onclick="restartTest()">Restart</button>
+  </div>
+</div>
+
+<script>
+const paragraphs = [
+  "Practice daily to improve your typing speed and coding skills.",
+  "JavaScript makes web applications interactive and dynamic.",
+  "Consistency and focus are key to becoming a great developer."
+];
+
+let timer = 60;
+let interval;
+let started = false;
+
+const textDisplay = document.getElementById("textDisplay");
+const inputArea = document.getElementById("inputArea");
+const timeEl = document.getElementById("time");
+const wpmEl = document.getElementById("wpm");
+const accuracyEl = document.getElementById("accuracy");
+const highScoreEl = document.getElementById("highScore");
+const progressEl = document.getElementById("progress");
+
+function loadParagraph() {
+  const random = paragraphs[Math.floor(Math.random() * paragraphs.length)];
+  textDisplay.innerHTML = random.split("").map(char => `<span>${char}</span>`).join("");
+}
+
+function startTimer() {
+  interval = setInterval(() => {
+    if (timer > 0) {
+      timer--;
+      timeEl.innerText = timer;
+      progressEl.style.width = (timer / 60) * 100 + "%";
+    } else {
+      clearInterval(interval);
+      finishTest();
+    }
+  }, 1000);
+}
+
+function finishTest() {
+  inputArea.disabled = true;
+  let currentWPM = parseInt(wpmEl.innerText);
+  let highScore = localStorage.getItem("highScore") || 0;
+
+  if (currentWPM > highScore) {
+    localStorage.setItem("highScore", currentWPM);
+    highScoreEl.innerText = currentWPM;
+  }
+}
+
+inputArea.addEventListener("input", () => {
+  if (!started) {
+    startTimer();
+    started = true;
+  }
+
+  const inputText = inputArea.value.split("");
+  const spanChars = textDisplay.querySelectorAll("span");
+  let correct = 0;
+
+  spanChars.forEach((char, index) => {
+    if (inputText[index] == null) {
+      char.classList.remove("correct", "wrong");
+    } 
+    else if (inputText[index] === char.innerText) {
+      char.classList.add("correct");
+      char.classList.remove("wrong");
+      correct++;
+    } 
+    else {
+      char.classList.add("wrong");
+      char.classList.remove("correct");
+    }
+  });
+
+  const words = inputArea.value.trim().split(" ").filter(w => w).length;
+  const timeSpent = 60 - timer;
+  const wpm = timeSpent > 0 ? Math.round((words / timeSpent) * 60) : 0;
+  wpmEl.innerText = wpm;
+
+  const accuracy = Math.round((correct / spanChars.length) * 100);
+  accuracyEl.innerText = accuracy > 0 ? accuracy : 0;
+});
+
+function restartTest() {
+  timer = 60;
+  started = false;
+  clearInterval(interval);
+  inputArea.value = "";
+  inputArea.disabled = false;
+  timeEl.innerText = timer;
+  wpmEl.innerText = 0;
+  accuracyEl.innerText = 0;
+  progressEl.style.width = "100%";
+  loadParagraph();
+}
+
+function toggleTheme() {
+  document.body.classList.toggle("light");
+}
+
+highScoreEl.innerText = localStorage.getItem("highScore") || 0;
+
+loadParagraph();
+</script>
+
+</body>
+</html>
