@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Type Speed Test</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      width: 600px;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .text {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    textarea {
+      width: 100%;
+      height: 100px;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+    }
+
+    .stats {
+      margin-top: 15px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #38bdf8;
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .correct {
+      color: #22c55e;
+    }
+
+    .wrong {
+      color: #ef4444;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Typing Speed Test</h1>
+
+    <div class="text" id="textDisplay"></div>
+
+    <textarea id="inputArea" placeholder="Start typing here..."></textarea>
+
+    <div class="stats">
+      <div>Time: <span id="time">60</span>s</div>
+      <div>WPM: <span id="wpm">0</span></div>
+      <div>Accuracy: <span id="accuracy">0</span>%</div>
+    </div>
+
+    <button onclick="restartTest()">Restart</button>
+  </div>
+
+<script>
+const paragraphs = [
+  "JavaScript is a powerful programming language used for web development.",
+  "Typing speed is an important skill for developers and students.",
+  "Practice daily to improve your coding and typing efficiency."
+];
+
+let timer = 60;
+let interval;
+let started = false;
+
+const textDisplay = document.getElementById("textDisplay");
+const inputArea = document.getElementById("inputArea");
+const timeEl = document.getElementById("time");
+const wpmEl = document.getElementById("wpm");
+const accuracyEl = document.getElementById("accuracy");
+
+function loadParagraph() {
+  const random = paragraphs[Math.floor(Math.random() * paragraphs.length)];
+  textDisplay.innerHTML = random.split("").map(char => `<span>${char}</span>`).join("");
+}
+
+function startTimer() {
+  interval = setInterval(() => {
+    if (timer > 0) {
+      timer--;
+      timeEl.innerText = timer;
+    } else {
+      clearInterval(interval);
+      inputArea.disabled = true;
+    }
+  }, 1000);
+}
+
+inputArea.addEventListener("input", () => {
+  if (!started) {
+    startTimer();
+    started = true;
+  }
+
+  const inputText = inputArea.value.split("");
+  const spanChars = textDisplay.querySelectorAll("span");
+
+  let correct = 0;
+
+  spanChars.forEach((char, index) => {
+    if (inputText[index] == null) {
+      char.classList.remove("correct", "wrong");
+    } else if (inputText[index] === char.innerText) {
+      char.classList.add("correct");
+      char.classList.remove("wrong");
+      correct++;
+    } else {
+      char.classList.add("wrong");
+      char.classList.remove("correct");
+    }
+  });
+
+  const wordsTyped = inputArea.value.trim().split(" ").length;
+  const wpm = Math.round((wordsTyped / (60 - timer)) * 60);
+  wpmEl.innerText = wpm > 0 ? wpm : 0;
+
+  const accuracy = Math.round((correct / spanChars.length) * 100);
+  accuracyEl.innerText = accuracy > 0 ? accuracy : 0;
+});
+
+function restartTest() {
+  timer = 60;
+  started = false;
+  clearInterval(interval);
+  inputArea.value = "";
+  inputArea.disabled = false;
+  timeEl.innerText = timer;
+  wpmEl.innerText = 0;
+  accuracyEl.innerText = 0;
+  loadParagraph();
+}
+
+loadParagraph();
+</script>
+
+</body>
+</html>
